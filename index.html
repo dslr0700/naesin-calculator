@@ -509,6 +509,19 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--md-sys-colo
   color: var(--md-sys-color-on-background);
 }
 .dlg a.clink:hover { background: var(--md-sys-color-surface-container-highest); }
+
+/* ---------- 공지 및 관리자 ---------- */
+.notice-strip{display:none;margin:0 0 18px;padding:14px 18px;border-radius:16px;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.notice-strip.show{display:flex;align-items:center;gap:12px}.notice-strip strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice-strip button{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.notice-list{display:grid;gap:10px}.notice-item{padding:14px;border-radius:14px;background:var(--md-sys-color-surface-container-low)}
+.notice-item h3{margin:0 0 6px;color:var(--md-sys-color-on-background);font-size:16px}.notice-item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.notice-meta{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.admin-dialog{width:min(94vw,680px)}.admin-form{display:grid;gap:10px}.admin-form label{margin:0}.admin-form input,.admin-form textarea{margin-top:5px}.admin-form textarea{width:100%;min-height:110px;resize:vertical;font:inherit;padding:12px;border:0;border-radius:10px;background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-background)}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.admin-entry{padding:12px;border-radius:12px;background:var(--md-sys-color-surface-container-low);display:flex;gap:10px;align-items:center;justify-content:space-between}.admin-entry>div:first-child{min-width:0}.admin-entry strong{display:block;overflow-wrap:anywhere}.admin-entry small{color:var(--md-sys-color-on-surface-variant)}.admin-actions{display:flex;gap:6px;flex:none}.admin-actions button{border:0;border-radius:999px;padding:7px 11px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;cursor:pointer}
+.popup-content{white-space:pre-wrap;overflow-wrap:anywhere}.popup-content h3{margin-top:0}
+@media(max-width:600px){.admin-grid{grid-template-columns:1fr}.admin-entry{align-items:flex-start}.notice-strip{align-items:flex-start}}
+
 </style>
 </head>
 <body>
@@ -547,7 +560,8 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--md-sys-colo
     </div>
   </aside>
 
-  <main>
+  <div id="noticeStrip" class="notice-strip" aria-live="polite"><strong id="noticeLatestTitle"></strong><button id="noticeOpenBtn" type="button">공지 보기</button><button id="popupReopenBtn" type="button" hidden>팝업 다시 보기</button></div>
+<main>
     <div class="head">
       <input class="title" id="subjName" type="text" placeholder="과목명" maxlength="20" aria-label="과목명">
       <button class="btn ghost" id="lvEdit" type="button">성취도 기준</button>
@@ -628,6 +642,20 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--md-sys-colo
   </div>
 </dialog>
 
+
+<dialog id="noticeDialog" aria-labelledby="noticeDialogTitle"><div class="dlg"><div class="dhead"><h2 id="noticeDialogTitle">공지사항</h2><button class="icon" id="noticeClose" type="button" aria-label="닫기">×</button></div><div id="noticeList" class="notice-list"></div></div></dialog>
+<dialog id="popupDialog" aria-labelledby="popupTitle"><div class="dlg"><div class="dhead"><h2 id="popupTitle"></h2><button class="icon" id="popupClose" type="button" aria-label="닫기">×</button></div><div id="popupBody" class="popup-content"></div><div class="row" style="justify-content:flex-end;margin-top:20px"><button class="btn ghost" id="popupLater" type="button">닫기</button></div></div></dialog>
+<dialog id="adminDialog" class="admin-dialog" aria-labelledby="adminTitle"><div class="dlg"><div class="dhead"><h2 id="adminTitle">관리자 대시보드</h2><button class="icon" id="adminClose" type="button" aria-label="닫기">×</button></div>
+<p class="setting-note">공지사항과 팝업을 등록하고 게시 기간을 관리합니다.</p>
+<div class="seg" id="adminType" role="group" aria-label="관리 항목"><button type="button" data-admin-type="announcement" aria-pressed="true">공지사항</button><button type="button" data-admin-type="popup" aria-pressed="false">팝업</button></div>
+<form id="adminForm" class="admin-form" style="margin-top:16px">
+<input type="hidden" id="adminId"><label>제목<input id="adminTitleInput" maxlength="100" required></label>
+<label>내용<textarea id="adminContentInput" maxlength="5000" required></textarea></label>
+<div class="admin-grid"><label>게시 시작<input id="adminPublishAt" type="datetime-local" required></label><label>게시 종료<input id="adminExpiresAt" type="datetime-local"></label></div>
+<label class="row" style="align-items:center"><input id="adminActive" type="checkbox" checked style="width:auto"> 게시 활성화</label>
+<div class="row"><button class="btn" type="submit" id="adminSave">저장</button><button class="btn ghost" type="button" id="adminReset">새 항목</button></div><p id="adminError" class="err" role="status" hidden></p>
+</form><h3>등록된 항목</h3><div id="adminItems" class="notice-list"></div></div></dialog>
+
 <dialog id="loginPrompt" class="login-prompt" aria-labelledby="loginPromptTitle">
   <div class="dlg">
     <div class="dhead"><h2 id="loginPromptTitle">로그인하고 더 편리하게 이용하세요</h2><button class="icon" id="loginPromptClose" type="button" aria-label="닫기">×</button></div>
@@ -676,7 +704,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--md-sys-colo
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, deleteUser, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCMf7Z0tfztyKaH7BXaOkBCoHaoueyWHQo",
@@ -727,6 +755,8 @@ const norm = s => ({
 
 let subjects = [], curId = null, user = null, db = null, auth = null, timer = null;
 const configured = !firebaseConfig.apiKey.startsWith("YOUR_");
+const ADMIN_UID = "Uwy01XCl7UfJMyepgumPX6HbPhI2";
+let isAdmin = false, adminType = "announcement", announcementCache = [], popupCache = [];
 const cur = () => subjects.find(s => s.id === curId);
 const setNote = t => { $("storeNote").textContent = t; };
 
@@ -1178,6 +1208,10 @@ function renderSettingsAccount(){
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "btn danger"; remove.textContent = "계정 삭제";
     remove.onclick = deleteAccount;
     actions.append(logout, remove);
+    if (user.uid === ADMIN_UID) {
+      const admin = document.createElement("button"); admin.type = "button"; admin.className = "btn"; admin.textContent = "관리자 대시보드";
+      admin.onclick = openAdmin; actions.append(admin);
+    }
   } else {
     const note = document.createElement("p"); note.className = "setting-note"; note.textContent = "로그인된 계정이 없습니다.";
     box.append(note);
@@ -1231,6 +1265,122 @@ async function deleteAccount(){
   }
 }
 
+
+const isVisibleItem = item => item.active === true && (!item.publishAt || item.publishAt.toMillis() <= Date.now()) && (!item.expiresAt || item.expiresAt.toMillis() > Date.now());
+const itemDate = value => value && typeof value.toDate === "function" ? value.toDate() : value ? new Date(value) : null;
+const toLocalInput = value => { const d=itemDate(value); if(!d || Number.isNaN(d.getTime())) return ""; const p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const fromLocalInput = value => value ? new Date(value) : null;
+const activeItems = items => items.filter(isVisibleItem).sort((a,b)=>(b.publishAt?.toMillis?.()||0)-(a.publishAt?.toMillis?.()||0));
+async function loadAnnouncements(){
+  if(!db) return;
+  try {
+    const [a,p]=await Promise.all([getDocs(collection(db,"announcements")),getDocs(collection(db,"popups"))]);
+    announcementCache=a.docs.map(d=>({id:d.id,...d.data()})); popupCache=p.docs.map(d=>({id:d.id,...d.data()}));
+    renderNoticeStrip(); renderNoticeList(); maybeShowPopup();
+  } catch(e) { console.warn("공지사항을 불러오지 못했습니다.",e); }
+}
+function renderNoticeStrip(){
+  const items=activeItems(announcementCache), popups=activeItems(popupCache), bar=$("noticeStrip");
+  $("popupReopenBtn").hidden=!popups.length;
+  if(!items.length&&!popups.length){bar.classList.remove("show");return;}
+  $("noticeLatestTitle").textContent=items[0]?.title||(popups.length?"새로운 안내가 있습니다.":"공지사항");
+  $("noticeOpenBtn").hidden=!items.length;
+  bar.classList.add("show");
+}
+function renderNoticeList(){
+  const box=$("noticeList"); box.replaceChildren();
+  const items=activeItems(announcementCache);
+  if(!items.length){const p=document.createElement("p");p.textContent="현재 게시 중인 공지사항이 없습니다.";box.append(p);return;}
+  items.forEach(item=>{
+    const article=document.createElement("article");article.className="notice-item";
+    const h=document.createElement("h3");h.textContent=item.title||"제목 없음";
+    const p=document.createElement("p");p.textContent=item.content||"";
+    const meta=document.createElement("div");meta.className="notice-meta";
+    const d=itemDate(item.publishAt);meta.textContent=d?d.toLocaleString("ko-KR"):"";
+    article.append(h,p,meta);box.append(article);
+  });
+}
+function showPopup(item){
+  if(!item)return;
+  $("popupTitle").textContent=item.title||"안내";
+  $("popupBody").textContent=item.content||"";
+  if(!$("popupDialog").open)$("popupDialog").showModal();
+}
+function maybeShowPopup(){
+  const item=activeItems(popupCache)[0]; if(!item)return;
+  const key="naesin-popup-seen-"+item.id;
+  try{if(localStorage.getItem(key)==="1")return;localStorage.setItem(key,"1");}catch(e){}
+  showPopup(item);
+}
+function openAdmin(){
+  if(!user || user.uid!==ADMIN_UID){showAccountError("관리자 권한이 없습니다.");return;}
+  $("adminDialog").showModal(); renderAdminItems();
+}
+function setAdminError(message){const e=$("adminError");e.textContent=message;e.hidden=!message;}
+function resetAdminForm(){
+  $("adminForm").reset();$("adminId").value="";$("adminActive").checked=true;
+  $("adminPublishAt").value=toLocalInput(new Date());$("adminExpiresAt").value="";
+  $("adminSave").textContent="저장";setAdminError("");
+}
+function renderAdminItems(){
+  const box=$("adminItems");box.replaceChildren();
+  const items=(adminType==="announcement"?announcementCache:popupCache).slice().sort((a,b)=>(b.publishAt?.toMillis?.()||0)-(a.publishAt?.toMillis?.()||0));
+  if(!items.length){const p=document.createElement("p");p.textContent="등록된 항목이 없습니다.";box.append(p);return;}
+  items.forEach(item=>{
+    const row=document.createElement("div");row.className="admin-entry";
+    const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");
+    title.textContent=item.title||"제목 없음";meta.textContent=(item.active?"활성":"비활성")+" · "+(itemDate(item.publishAt)?.toLocaleString("ko-KR")||"게시일 미정");
+    info.append(title,meta);
+    const acts=document.createElement("div");acts.className="admin-actions";
+    const edit=document.createElement("button");edit.type="button";edit.textContent="수정";edit.onclick=()=>editAdminItem(item);
+    const del=document.createElement("button");del.type="button";del.textContent="삭제";del.onclick=()=>deleteAdminItem(item);
+    acts.append(edit,del);row.append(info,acts);box.append(row);
+  });
+}
+function editAdminItem(item){
+  $("adminId").value=item.id;$("adminTitleInput").value=item.title||"";$("adminContentInput").value=item.content||"";
+  $("adminPublishAt").value=toLocalInput(item.publishAt);$("adminExpiresAt").value=toLocalInput(item.expiresAt);
+  $("adminActive").checked=item.active===true;$("adminSave").textContent="수정 저장";setAdminError("");
+  $("adminForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function refreshAdmin(){
+  await loadAnnouncements();renderAdminItems();
+}
+async function deleteAdminItem(item){
+  if(!confirm("이 항목을 삭제할까요?"))return;
+  try{await deleteDoc(doc(db,adminType==="announcement"?"announcements":"popups",item.id));await refreshAdmin();}
+  catch(e){setAdminError("삭제하지 못했습니다. 권한과 네트워크를 확인해 주세요.");}
+}
+$("adminType").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  adminType=b.dataset.adminType;
+  $("adminType").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  resetAdminForm();renderAdminItems();
+});
+$("adminForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!user||user.uid!==ADMIN_UID){setAdminError("관리자 권한이 없습니다.");return;}
+  const title=$("adminTitleInput").value.trim(),content=$("adminContentInput").value.trim();
+  const start=fromLocalInput($("adminPublishAt").value),end=fromLocalInput($("adminExpiresAt").value);
+  if(!title||!content||!start||Number.isNaN(start.getTime())||(end&&end<=start)){setAdminError("제목, 내용, 올바른 게시 기간을 입력해 주세요.");return;}
+  const data={title,content,active:$("adminActive").checked,publishAt:start,expiresAt:end||null,updatedAt:serverTimestamp()};
+  const id=$("adminId").value, path=adminType==="announcement"?"announcements":"popups";
+  $("adminSave").disabled=true;setAdminError("");
+  try{
+    if(id)await updateDoc(doc(db,path,id),data);
+    else await addDoc(collection(db,path),{...data,createdAt:serverTimestamp()});
+    resetAdminForm();await refreshAdmin();
+  }catch(err){setAdminError("저장하지 못했습니다. Firestore 보안 규칙과 네트워크를 확인해 주세요.");}
+  finally{$("adminSave").disabled=false;}
+});
+$("adminReset").onclick=resetAdminForm;
+$("adminClose").onclick=()=>$("adminDialog").close();
+$("adminDialog").addEventListener("click",e=>{if(e.target===$("adminDialog"))$("adminDialog").close();});
+$("noticeOpenBtn").onclick=()=>$("noticeDialog").showModal();
+$("popupReopenBtn").onclick=()=>showPopup(activeItems(popupCache)[0]);
+$("noticeClose").onclick=()=>$("noticeDialog").close();
+$("noticeDialog").addEventListener("click",e=>{if(e.target===$("noticeDialog"))$("noticeDialog").close();});
+$("popupClose").onclick=$("popupLater").onclick=()=>$("popupDialog").close();
+$("popupDialog").addEventListener("click",e=>{if(e.target===$("popupDialog"))$("popupDialog").close();});
+
 async function initStore(){
   applyData(localLoad());
   if (!configured) { setNote("Firebase가 설정되지 않았습니다. 사이트 운영자에게 문의해주십시오."); return; }
@@ -1239,7 +1389,7 @@ async function initStore(){
   setNote("로그인하면 계정에 저장됩니다. 지금은 이 브라우저에만 저장됩니다.");
   renderAuth();
   onAuthStateChanged(auth, async u => {
-    user = u; renderAuth();
+    user = u; isAdmin = !!u && u.uid === ADMIN_UID; renderAuth();
     if (!initialAuthResolved) {
       initialAuthResolved = true;
       if (u && showInitialInfo) $("info").showModal();

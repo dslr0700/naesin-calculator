@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "Uwy01XCl7UfJMyepgumPX6HbPhI2";
+    }
+
+    // 기존 사용자별 성적 데이터 권한 유지
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // 공지와 팝업은 공개 콘텐츠이며, 변경은 관리자 계정만 가능
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /popups/{popupId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
