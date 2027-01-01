@@ -514,9 +514,17 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--md-sys-colo
 .notice-strip{display:none;margin:0 0 18px;padding:14px 18px;border-radius:16px;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
 .notice-strip.show{display:flex;align-items:center;gap:12px}.notice-strip strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notice-strip button{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
-.notice-list{display:grid;gap:10px}.notice-item{padding:14px;border-radius:14px;background:var(--md-sys-color-surface-container-low)}
+.notice-strip .notice-dismiss{font-size:22px;line-height:1;padding:2px 4px;border-radius:50%}
+.notice-list{display:grid;gap:10px}.notice-item{padding:14px;border-radius:14px;background:var(--md-sys-color-surface-container-low);cursor:pointer;border:1px solid transparent}
+.notice-item:hover{border-color:var(--md-sys-color-outline-variant)}
 .notice-item h3{margin:0 0 6px;color:var(--md-sys-color-on-background);font-size:16px}.notice-item p{white-space:pre-wrap;overflow-wrap:anywhere}
 .notice-meta{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.settings-tabs{display:flex;gap:8px;border-bottom:1px solid var(--md-sys-color-outline-variant);margin:0 0 8px}
+.settings-tab{position:relative;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--md-sys-color-on-surface-variant);font:inherit;font-weight:600;padding:10px 14px;cursor:pointer}
+.settings-tab[aria-selected="true"]{color:var(--md-sys-color-primary);border-bottom-color:var(--md-sys-color-primary)}
+.notification-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d32f2f;vertical-align:middle}
+.settings-dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border:2px solid var(--md-sys-color-surface-container-high);box-sizing:content-box}
+[hidden]{display:none!important}
 .admin-dialog{width:min(94vw,680px)}.admin-form{display:grid;gap:10px}.admin-form label{margin:0}.admin-form input,.admin-form textarea{margin-top:5px}.admin-form textarea{width:100%;min-height:110px;resize:vertical;font:inherit;padding:12px;border:0;border-radius:10px;background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-background)}
 .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.admin-entry{padding:12px;border-radius:12px;background:var(--md-sys-color-surface-container-low);display:flex;gap:10px;align-items:center;justify-content:space-between}.admin-entry>div:first-child{min-width:0}.admin-entry strong{display:block;overflow-wrap:anywhere}.admin-entry small{color:var(--md-sys-color-on-surface-variant)}.admin-actions{display:flex;gap:6px;flex:none}.admin-actions button{border:0;border-radius:999px;padding:7px 11px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;cursor:pointer}
 .popup-content{white-space:pre-wrap;overflow-wrap:anywhere}.popup-content h3{margin-top:0}
@@ -555,12 +563,12 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--md-sys-colo
       <p class="sum" id="storeNote"></p>
       <div class="row">
         <div class="row" id="auth" style="flex:1;min-width:0"></div>
-        <button class="icon" id="settingsBtn" type="button" aria-label="설정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 1 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 1 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 1 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 1 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 1 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9z"/></svg></button>
+        <button class="icon" id="settingsBtn" type="button" aria-label="설정"><span class="notification-dot settings-dot" id="settingsNoticeDot" hidden aria-label="읽지 않은 공지사항"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 1 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 1 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 1 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 1 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 1 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9z"/></svg></button>
       </div>
     </div>
   </aside>
 
-  <div id="noticeStrip" class="notice-strip" aria-live="polite"><strong id="noticeLatestTitle"></strong><button id="noticeOpenBtn" type="button">공지 보기</button><button id="popupReopenBtn" type="button" hidden>팝업 다시 보기</button></div>
+  <div id="noticeStrip" class="notice-strip" aria-live="polite"><strong id="noticeLatestTitle"></strong><button id="noticeOpenBtn" type="button">공지 보기</button><button id="popupReopenBtn" type="button" hidden>팝업 다시 보기</button><button id="noticeDismissBtn" class="notice-dismiss" type="button" aria-label="공지 배너 닫기">×</button></div>
 <main>
     <div class="head">
       <input class="title" id="subjName" type="text" placeholder="과목명" maxlength="20" aria-label="과목명">
@@ -610,6 +618,11 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--md-sys-colo
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="dlg">
     <div class="dhead"><h2 id="settingsTitle">설정</h2><button class="icon" id="settingsClose" type="button" aria-label="닫기">×</button></div>
+    <div class="settings-tabs" role="tablist" aria-label="설정 메뉴">
+      <button class="settings-tab" id="settingsGeneralTab" type="button" role="tab" aria-selected="true" aria-controls="settingsGeneralPanel">일반</button>
+      <button class="settings-tab" id="settingsNoticeTab" type="button" role="tab" aria-selected="false" aria-controls="settingsAnnouncementsPanel">공지사항 <span class="notification-dot" id="noticeTabDot" hidden aria-label="읽지 않은 공지사항"></span></button>
+    </div>
+    <div id="settingsGeneralPanel" role="tabpanel" aria-labelledby="settingsGeneralTab">
     <section class="settings-section">
       <h3>계정 정보</h3>
       <div id="settingsAccount"></div>
@@ -639,11 +652,19 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--md-sys-colo
         <button class="setting-link" id="developerInfoBtn" type="button">개발자 정보 <span aria-hidden="true">›</span></button>
       </div>
     </section>
+    </div>
+    <div id="settingsAnnouncementsPanel" role="tabpanel" aria-labelledby="settingsNoticeTab" hidden>
+      <section class="settings-section">
+        <h3>공지사항</h3>
+        <div id="settingsNoticeList" class="notice-list"></div>
+      </section>
+    </div>
   </div>
 </dialog>
 
 
 <dialog id="noticeDialog" aria-labelledby="noticeDialogTitle"><div class="dlg"><div class="dhead"><h2 id="noticeDialogTitle">공지사항</h2><button class="icon" id="noticeClose" type="button" aria-label="닫기">×</button></div><div id="noticeList" class="notice-list"></div></div></dialog>
+<dialog id="noticeDetailDialog" aria-labelledby="noticeDetailTitle"><div class="dlg"><div class="dhead"><h2 id="noticeDetailTitle">공지사항</h2><button class="icon" id="noticeDetailClose" type="button" aria-label="닫기">×</button></div><div id="noticeDetailBody" class="popup-content"></div><div id="noticeDetailMeta" class="notice-meta" style="margin-top:16px"></div></div></dialog>
 <dialog id="popupDialog" aria-labelledby="popupTitle"><div class="dlg"><div class="dhead"><h2 id="popupTitle"></h2><button class="icon" id="popupClose" type="button" aria-label="닫기">×</button></div><div id="popupBody" class="popup-content"></div><div class="row" style="justify-content:flex-end;margin-top:20px"><button class="btn ghost" id="popupLater" type="button">닫기</button></div></div></dialog>
 <dialog id="adminDialog" class="admin-dialog" aria-labelledby="adminTitle"><div class="dlg"><div class="dhead"><h2 id="adminTitle">관리자 대시보드</h2><button class="icon" id="adminClose" type="button" aria-label="닫기">×</button></div>
 <p class="setting-note">공지사항과 팝업을 등록하고 게시 기간을 관리합니다.</p>
@@ -1276,30 +1297,18 @@ async function loadAnnouncements(){
   try {
     const [a,p]=await Promise.all([getDocs(collection(db,"announcements")),getDocs(collection(db,"popups"))]);
     announcementCache=a.docs.map(d=>({id:d.id,...d.data()})); popupCache=p.docs.map(d=>({id:d.id,...d.data()}));
-    renderNoticeStrip(); renderNoticeList(); maybeShowPopup();
+    renderNoticeStrip(); renderNoticeList(); renderSettingsNoticeList(); updateNoticeIndicators(); maybeShowPopup();
   } catch(e) { console.warn("공지사항을 불러오지 못했습니다.",e); }
 }
-function renderNoticeStrip(){
-  const items=activeItems(announcementCache), popups=activeItems(popupCache), bar=$("noticeStrip");
-  $("popupReopenBtn").hidden=!popups.length;
-  if(!items.length&&!popups.length){bar.classList.remove("show");return;}
-  $("noticeLatestTitle").textContent=items[0]?.title||(popups.length?"새로운 안내가 있습니다.":"공지사항");
-  $("noticeOpenBtn").hidden=!items.length;
-  bar.classList.add("show");
-}
-function renderNoticeList(){
-  const box=$("noticeList"); box.replaceChildren();
-  const items=activeItems(announcementCache);
-  if(!items.length){const p=document.createElement("p");p.textContent="현재 게시 중인 공지사항이 없습니다.";box.append(p);return;}
-  items.forEach(item=>{
-    const article=document.createElement("article");article.className="notice-item";
-    const h=document.createElement("h3");h.textContent=item.title||"제목 없음";
-    const p=document.createElement("p");p.textContent=item.content||"";
-    const meta=document.createElement("div");meta.className="notice-meta";
-    const d=itemDate(item.publishAt);meta.textContent=d?d.toLocaleString("ko-KR"):"";
-    article.append(h,p,meta);box.append(article);
-  });
-}
+const readNoticeKey=id=>"naesin-notice-read-"+id;
+const dismissedNoticeKey=id=>"naesin-notice-strip-dismissed-"+id;
+function isNoticeRead(item){try{return localStorage.getItem(readNoticeKey(item.id))==="1";}catch(e){return false;}}
+function markNoticeRead(item){try{localStorage.setItem(readNoticeKey(item.id),"1");}catch(e){}updateNoticeIndicators();renderNoticeList();renderSettingsNoticeList();}
+function updateNoticeIndicators(){const unread=activeItems(announcementCache).some(item=>!isNoticeRead(item));$("settingsNoticeDot").hidden=!unread;$("noticeTabDot").hidden=!unread;}
+function renderNoticeStrip(){const items=activeItems(announcementCache),popups=activeItems(popupCache),bar=$("noticeStrip");$("popupReopenBtn").hidden=!popups.length;if(!items.length&&!popups.length){bar.classList.remove("show");return;}const latest=items[0];$("noticeLatestTitle").textContent=latest?.title||(popups.length?"새로운 안내가 있습니다.":"공지사항");$("noticeOpenBtn").hidden=!items.length;let dismissed=false;try{dismissed=!!latest&&localStorage.getItem(dismissedNoticeKey(latest.id))==="1";}catch(e){}bar.classList.toggle("show",!dismissed);}
+function makeNoticeCard(item){const article=document.createElement("article");article.className="notice-item";article.tabIndex=0;article.setAttribute("role","button");const h=document.createElement("h3");h.textContent=item.title||"제목 없음";const p=document.createElement("p");p.textContent=item.content||"";const meta=document.createElement("div");meta.className="notice-meta";const d=itemDate(item.publishAt);meta.textContent=(d?d.toLocaleString("ko-KR"):"")+(isNoticeRead(item)?" · 읽음":" · 새 공지");const open=()=>{markNoticeRead(item);$("noticeDetailTitle").textContent=item.title||"공지사항";$("noticeDetailBody").textContent=item.content||"";$("noticeDetailMeta").textContent=d?d.toLocaleString("ko-KR"):"";$("noticeDetailDialog").showModal();};article.append(h,p,meta);article.onclick=open;article.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};return article;}
+function renderNoticeList(){const box=$("noticeList");box.replaceChildren();const items=activeItems(announcementCache);if(!items.length){const p=document.createElement("p");p.textContent="현재 게시 중인 공지사항이 없습니다.";box.append(p);return;}items.forEach(item=>box.append(makeNoticeCard(item)));}
+function renderSettingsNoticeList(){const box=$("settingsNoticeList");if(!box)return;box.replaceChildren();const items=activeItems(announcementCache);if(!items.length){const p=document.createElement("p");p.textContent="현재 게시 중인 공지사항이 없습니다.";box.append(p);return;}items.forEach(item=>box.append(makeNoticeCard(item)));}
 function showPopup(item){
   if(!item)return;
   $("popupTitle").textContent=item.title||"안내";
@@ -1375,8 +1384,11 @@ $("adminReset").onclick=resetAdminForm;
 $("adminClose").onclick=()=>$("adminDialog").close();
 $("adminDialog").addEventListener("click",e=>{if(e.target===$("adminDialog"))$("adminDialog").close();});
 $("noticeOpenBtn").onclick=()=>$("noticeDialog").showModal();
+$("noticeDismissBtn").onclick=()=>{const latest=activeItems(announcementCache)[0];if(latest){try{localStorage.setItem(dismissedNoticeKey(latest.id),"1");}catch(e){}}$("noticeStrip").classList.remove("show");};
 $("popupReopenBtn").onclick=()=>showPopup(activeItems(popupCache)[0]);
 $("noticeClose").onclick=()=>$("noticeDialog").close();
+$("noticeDetailClose").onclick=()=>$("noticeDetailDialog").close();
+$("noticeDetailDialog").addEventListener("click",e=>{if(e.target===$("noticeDetailDialog"))$("noticeDetailDialog").close();});
 $("noticeDialog").addEventListener("click",e=>{if(e.target===$("noticeDialog"))$("noticeDialog").close();});
 $("popupClose").onclick=$("popupLater").onclick=()=>$("popupDialog").close();
 $("popupDialog").addEventListener("click",e=>{if(e.target===$("popupDialog"))$("popupDialog").close();});
@@ -1511,7 +1523,10 @@ document.addEventListener("click", e => { if (popFor && !e.target.closest("#pop"
 document.addEventListener("keydown", e => { if (e.key === "Escape") closePop(); });
 addEventListener("resize", closePop);
 $("subjects").addEventListener("scroll", closePop);
-$("settingsBtn").onclick = () => $("settings").showModal();
+function showSettingsTab(tab){const notices=tab==="notices";$("settingsGeneralPanel").hidden=notices;$("settingsAnnouncementsPanel").hidden=!notices;$("settingsGeneralTab").setAttribute("aria-selected",String(!notices));$("settingsNoticeTab").setAttribute("aria-selected",String(notices));if(notices){renderSettingsNoticeList();updateNoticeIndicators();}}
+$("settingsGeneralTab").onclick=()=>showSettingsTab("general");
+$("settingsNoticeTab").onclick=()=>showSettingsTab("notices");
+$("settingsBtn").onclick = () => {showSettingsTab("general");$("settings").showModal();};
 $("settingsClose").onclick = () => $("settings").close();
 $("loginPromptClose").onclick = () => $("loginPrompt").close();
 $("loginPromptSignIn").onclick = signIn;
