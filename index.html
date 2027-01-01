@@ -1396,6 +1396,7 @@ async function initStore(){
   renderAuth();
   onAuthStateChanged(auth, async u => {
     user = u; isAdmin = !!u && u.uid === ADMIN_UID; renderAuth();
+    await loadAnnouncements();
     if (!initialAuthResolved) {
       initialAuthResolved = true;
       if (u && showInitialInfo) $("info").showModal();
