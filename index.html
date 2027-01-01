@@ -560,7 +560,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--md-sys-colo
     </div>
   </aside>
 
-  <div id="noticeStrip" class="notice-strip" aria-live="polite"><strong id="noticeLatestTitle"></strong><button id="noticeOpenBtn" type="button">공지 보기</button></div>
+  <div id="noticeStrip" class="notice-strip" aria-live="polite"><strong id="noticeLatestTitle"></strong><button id="noticeOpenBtn" type="button">공지 보기</button><button id="popupReopenBtn" type="button" hidden>팝업 다시 보기</button></div>
 <main>
     <div class="head">
       <input class="title" id="subjName" type="text" placeholder="과목명" maxlength="20" aria-label="과목명">
@@ -1280,9 +1280,11 @@ async function loadAnnouncements(){
   } catch(e) { console.warn("공지사항을 불러오지 못했습니다.",e); }
 }
 function renderNoticeStrip(){
-  const items=activeItems(announcementCache), bar=$("noticeStrip");
-  if(!items.length){bar.classList.remove("show");return;}
-  $("noticeLatestTitle").textContent=items[0].title||"공지사항";
+  const items=activeItems(announcementCache), popups=activeItems(popupCache), bar=$("noticeStrip");
+  $("popupReopenBtn").hidden=!popups.length;
+  if(!items.length&&!popups.length){bar.classList.remove("show");return;}
+  $("noticeLatestTitle").textContent=items[0]?.title||(popups.length?"새로운 안내가 있습니다.":"공지사항");
+  $("noticeOpenBtn").hidden=!items.length;
   bar.classList.add("show");
 }
 function renderNoticeList(){
@@ -1298,13 +1300,17 @@ function renderNoticeList(){
     article.append(h,p,meta);box.append(article);
   });
 }
-function maybeShowPopup(){
-  const item=activeItems(popupCache)[0]; if(!item) return;
-  const key="naesin-popup-seen-"+item.id;
-  try{if(localStorage.getItem(key)==="1")return;localStorage.setItem(key,"1");}catch(e){}
+function showPopup(item){
+  if(!item)return;
   $("popupTitle").textContent=item.title||"안내";
   $("popupBody").textContent=item.content||"";
-  $("popupDialog").showModal();
+  if(!$("popupDialog").open)$("popupDialog").showModal();
+}
+function maybeShowPopup(){
+  const item=activeItems(popupCache)[0]; if(!item)return;
+  const key="naesin-popup-seen-"+item.id;
+  try{if(localStorage.getItem(key)==="1")return;localStorage.setItem(key,"1");}catch(e){}
+  showPopup(item);
 }
 function openAdmin(){
   if(!user || user.uid!==ADMIN_UID){showAccountError("관리자 권한이 없습니다.");return;}
@@ -1369,6 +1375,7 @@ $("adminReset").onclick=resetAdminForm;
 $("adminClose").onclick=()=>$("adminDialog").close();
 $("adminDialog").addEventListener("click",e=>{if(e.target===$("adminDialog"))$("adminDialog").close();});
 $("noticeOpenBtn").onclick=()=>$("noticeDialog").showModal();
+$("popupReopenBtn").onclick=()=>showPopup(activeItems(popupCache)[0]);
 $("noticeClose").onclick=()=>$("noticeDialog").close();
 $("noticeDialog").addEventListener("click",e=>{if(e.target===$("noticeDialog"))$("noticeDialog").close();});
 $("popupClose").onclick=$("popupLater").onclick=()=>$("popupDialog").close();
